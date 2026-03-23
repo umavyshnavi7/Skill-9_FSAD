@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>University Student Lookup</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px;
+      width: 100%;
+      max-width: 480px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo-icon {
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      border-radius: 16px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      color: #fff;
+      font-size: 1.5rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .subtitle {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.85rem;
+      text-align: center;
+      margin-top: 4px;
+    }
+
+    .input-group {
+      margin-top: 32px;
+      display: flex;
+      gap: 10px;
+    }
+
+    input {
+      flex: 1;
+      padding: 14px 18px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.08);
+      color: #fff;
+      font-size: 1rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input::placeholder { color: rgba(255,255,255,0.35); }
+    input:focus { border-color: #667eea; }
+
+    button {
+      padding: 14px 22px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+      white-space: nowrap;
+    }
+
+    button:hover { opacity: 0.88; }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .quick-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 12px;
+      flex-wrap: wrap;
+    }
+
+    .quick-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      background: rgba(255,255,255,0.06);
+      color: rgba(255,255,255,0.7);
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: background 0.2s;
+      text-align: center;
+    }
+
+    .quick-btn:hover { background: rgba(255,255,255,0.12); }
+
+    .result-box {
+      margin-top: 28px;
+      border-radius: 14px;
+      overflow: hidden;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Success card */
+    .success-card {
+      background: rgba(16, 185, 129, 0.1);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 24px;
+    }
+
+    .success-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .badge-success {
+      background: rgba(16, 185, 129, 0.2);
+      color: #10b981;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .success-header span:last-child {
+      color: rgba(255,255,255,0.5);
+      font-size: 0.8rem;
+      margin-left: auto;
+    }
+
+    .student-name {
+      color: #fff;
+      font-size: 1.4rem;
+      font-weight: 700;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .field-row:last-child { border-bottom: none; }
+
+    .field-label {
+      color: rgba(255,255,255,0.45);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .field-value {
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 500;
+    }
+
+    /* Error card */
+    .error-card {
+      padding: 24px;
+    }
+
+    .error-card.not-found {
+      background: rgba(239, 68, 68, 0.1);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .error-card.bad-request {
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    .error-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .badge-error {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    .not-found .badge-error { background: rgba(239,68,68,0.2); color: #ef4444; }
+    .bad-request .badge-error { background: rgba(245,158,11,0.2); color: #f59e0b; }
+
+    .error-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .not-found .error-title { color: #ef4444; }
+    .bad-request .error-title { color: #f59e0b; }
+
+    .error-message {
+      color: rgba(255,255,255,0.75);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .error-meta {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .meta-item {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.4);
+    }
+
+    .meta-item span {
+      color: rgba(255,255,255,0.65);
+      font-weight: 500;
+    }
+
+    /* Spinner */
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .hint {
+      margin-top: 20px;
+      text-align: center;
+      color: rgba(255,255,255,0.3);
+      font-size: 0.75rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="logo">
+      <div class="logo-icon">🎓</div>
+      <h1>Student Lookup</h1>
+      <p class="subtitle">University Information System</p>
+    </div>
+
+    <div class="input-group">
+      <input id="studentId" type="text" placeholder="Enter Student ID…" autocomplete="off" />
+      <button id="searchBtn" onclick="search()">Search</button>
+    </div>
+
+    <div class="quick-btns">
+      <div class="quick-btn" onclick="tryId('1')">ID: 1 ✅</div>
+      <div class="quick-btn" onclick="tryId('2')">ID: 2 ✅</div>
+      <div class="quick-btn" onclick="tryId('99')">ID: 99 ❌</div>
+      <div class="quick-btn" onclick="tryId('abc')">ID: abc ⚠️</div>
+    </div>
+
+    <div id="result"></div>
+
+    <p class="hint">Valid IDs: 1, 2, 3 &nbsp;|&nbsp; Try invalid IDs to see error handling</p>
+  </div>
+
+  <script>
+    const input = document.getElementById('studentId');
+    const btn   = document.getElementById('searchBtn');
+    const result = document.getElementById('result');
+
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') search(); });
+
+    function tryId(id) {
+      input.value = id;
+      search();
+    }
+
+    async function search() {
+      const id = input.value.trim();
+      if (!id) { input.focus(); return; }
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>';
+      result.innerHTML = '';
+
+      try {
+        const res = await fetch(`/student/${encodeURIComponent(id)}`);
+        const data = await res.json();
+
+        if (res.ok) {
+          result.innerHTML = renderSuccess(data);
+        } else {
+          result.innerHTML = renderError(data, res.status);
+        }
+      } catch (err) {
+        result.innerHTML = renderNetworkError();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Search';
+      }
+    }
+
+    function renderSuccess(s) {
+      return `
+        <div class="result-box">
+          <div class="success-card">
+            <div class="success-header">
+              <span class="badge-success">200 OK</span>
+              <span>Student Found</span>
+            </div>
+            <div class="student-name">${s.name}</div>
+            <div style="margin-top:16px">
+              <div class="field-row">
+                <span class="field-label">Student ID</span>
+                <span class="field-value">${s.id}</span>
+              </div>
+              <div class="field-row">
+                <span class="field-label">Department</span>
+                <span class="field-value">${s.department}</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderError(data, status) {
+      const is404 = status === 404;
+      const cls   = is404 ? 'not-found' : 'bad-request';
+      const title = is404 ? 'Student Not Found' : 'Invalid Input';
+      const ts    = data.timestamp ? new Date(data.timestamp).toLocaleString() : 'N/A';
+
+      return `
+        <div class="result-box">
+          <div class="error-card ${cls}">
+            <div class="error-header">
+              <span class="badge-error">${status} ${is404 ? 'NOT FOUND' : 'BAD REQUEST'}</span>
+            </div>
+            <div class="error-title">${title}</div>
+            <p class="error-message" style="margin-top:8px">${data.message}</p>
+            <div class="error-meta">
+              <div class="meta-item">Status: <span>${data.statusCode}</span></div>
+              <div class="meta-item">Time: <span>${ts}</span></div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderNetworkError() {
+      return `
+        <div class="result-box">
+          <div class="error-card bad-request">
+            <div class="error-title">⚠️ Connection Error</div>
+            <p class="error-message" style="margin-top:8px">Could not reach the server. Make sure the Spring Boot app is running.</p>
+          </div>
+        </div>`;
+    }
+  </script>
+</body>
+</html>
